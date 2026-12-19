@@ -30,7 +30,11 @@ impl Bridge {
     /// Reads the local profile without connecting to the service.
     pub fn load(&self) -> String {
         match profile::load() {
-            Ok(data) => serde_json::json!({ "profile": data }),
+            Ok(data) => serde_json::json!({
+                "profile": data,
+                "portable": std::env::current_exe().is_ok_and(|path|
+                    path.with_file_name("ProxyBridgeEngine.exe").is_file()),
+            }),
             Err(message) => serde_json::json!({ "error": message }),
         }
         .to_string()

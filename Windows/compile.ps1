@@ -4,8 +4,14 @@ param(
     [string]$Compiler = 'auto',
 
     [Parameter(Mandatory=$false)]
-    [switch]$NoSign
+    [switch]$NoSign,
+    [switch]$NSH
 )
+
+if ($NSH) {
+    & "$PSScriptRoot\installer\package-nsh.ps1"
+    return
+}
 
 $WinDivertPath = "C:\WinDivert-2.2.2-A"
 $SourcePath = "src"

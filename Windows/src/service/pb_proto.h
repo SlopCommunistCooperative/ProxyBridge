@@ -16,9 +16,15 @@
 
 #include <windows.h>
 
+#ifdef PB_NSH
+#define PB_SERVICE_NAME  L"ProxyBridgeNSHSvc"
+#define PB_PIPE_CTL      L"\\\\.\\pipe\\ProxyBridgeNSHCtl"
+#define PB_PIPE_EVT      L"\\\\.\\pipe\\ProxyBridgeNSHEvt"
+#else
 #define PB_SERVICE_NAME  L"ProxyBridgeSvc"
 #define PB_PIPE_CTL      L"\\\\.\\pipe\\ProxyBridgeCtl"
 #define PB_PIPE_EVT      L"\\\\.\\pipe\\ProxyBridgeEvt"
+#endif
 #define PB_PROTO_VERSION 6   // 6: rule id per flow; 5: PBOP_GET_FLOWS (live connections); 4: PBOP_SET_LOG_ALL; 3: PBOP_SET_ENABLED (main switch); 2: per-rule localhost flag
 #define PB_MSG_MAX       (64u * 1024u)
 #define PB_STR_MAX       (32u * 1024u)

@@ -1,4 +1,5 @@
 mod pipe;
+mod portable;
 pub mod profile;
 mod wire;
 
@@ -6,6 +7,7 @@ use pipe::Control;
 use profile::Profile;
 use std::collections::HashMap;
 use std::sync::mpsc::{Receiver, TryRecvError};
+use std::{io::Read, path::Path};
 pub use wire::Flow;
 use wire::{Op, request};
 
@@ -18,8 +20,33 @@ pub struct Session {
 
 impl Session {
     pub fn connect() -> Result<Self, String> {
-        let (control, events) = pipe::connect()?;
-        Self::handshake(Box::new(control), pipe::read_events(events)?)
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        Self::connect_at(exe.parent().ok_or("无法确定程序目录")?)
+    }
+
+    fn connect_at(folder: &Path) -> Result<Self, String> {
+        let child = folder.join("ProxyBridgeEngine.exe");
+        let service = folder.join("ProxyBridgeNSHSvc.exe");
+        if child.is_file() == service.is_file() {
+            return Err("引擎缺失或版本混用，请重新安装或完整解压到空目录".into());
+        }
+        for file in ["ProxyBridgeCore.dll", "WinDivert.dll", "WinDivert64.sys"] {
+            if !folder.join(file).is_file() {
+                return Err(format!("缺少 {file}，请修复安装或重新完整解压"));
+            }
+        }
+        if child.is_file() {
+            return portable::connect(&child);
+        }
+        Self::service()
+    }
+
+    fn service() -> Result<Self, String> {
+        let (control, mut events) = pipe::connect()?;
+        Self::handshake(
+            Box::new(control),
+            pipe::read_events(move |buf| events.read(buf))?,
+        )
     }
 
     fn handshake(control: Box<dyn Control>, events: Receiver<String>) -> Result<Self, String> {
@@ -32,7 +59,7 @@ impl Session {
         let version = session.call(&request(Op::Hello, &[]))?;
         if version != 6 {
             return Err(format!(
-                "服务协议版本为 {version}，需要版本 6（ProxyBridge 4.4.0）"
+                "引擎协议版本为 {version}，需要版本 6，请更新整个程序包"
             ));
         }
         Ok(session)
@@ -53,7 +80,7 @@ impl Session {
     pub fn start(&mut self, profile: &Profile) -> Result<(), String> {
         profile.validate()?;
         if !self.proxies.is_empty() || !self.rules.is_empty() {
-            return Err("请重新连接服务后再启动".into());
+            return Err("请重新连接引擎后再启动".into());
         }
         if !profile.rules.iter().any(|rule| rule.enabled) {
             return Err("请至少启用一条规则".into());
@@ -64,7 +91,7 @@ impl Session {
             let id = self.call(&wire::add_proxy(proxy)?)?;
             if id == 0 || self.proxies.insert(id, proxy.id).is_some() {
                 return Err(format!(
-                    "服务拒绝代理“{}”，请检查地址及域名解析",
+                    "引擎拒绝代理“{}”，请检查地址及域名解析",
                     proxy.name
                 ));
             }
@@ -77,11 +104,17 @@ impl Session {
             };
             let id = self.call(&wire::add_rule(rule, proxy)?)?;
             if id == 0 || self.rules.insert(id, rule.id).is_some() {
-                return Err(format!("服务拒绝规则“{}”", rule.name));
+                return Err(format!("引擎拒绝规则“{}”", rule.name));
             }
         }
         self.expect(Op::TrafficLog, &[1], 0, "无法打开连接日志")?;
-        self.expect(Op::Start, &[], 1, "代理引擎启动失败，请检查驱动和端口占用")
+        match self.call(&request(Op::Start, &[]))? {
+            1 => Ok(()),
+            740 => {
+                Err("解压版需要管理员权限。请退出客户端，再以管理员身份运行，或使用安装版。".into())
+            }
+            _ => Err("代理引擎启动失败，请检查驱动和端口占用".into()),
+        }
     }
 
     pub fn set_enabled(&mut self, enabled: bool) -> Result<(), String> {
@@ -89,7 +122,7 @@ impl Session {
     }
 
     pub fn stop(&mut self) -> Result<(), String> {
-        self.expect(Op::Stop, &[], 1, "服务未确认引擎停止")
+        self.expect(Op::Stop, &[], 1, "引擎未确认引擎停止")
     }
 
     pub fn flows(&mut self) -> Result<Vec<Flow>, String> {
@@ -110,7 +143,7 @@ impl Session {
             match self.events.try_recv() {
                 Ok(line) => lines.push(line),
                 Err(TryRecvError::Empty) => break,
-                Err(TryRecvError::Disconnected) => return Err("与代理服务的事件连接已断开".into()),
+                Err(TryRecvError::Disconnected) => return Err("与引擎的事件连接已断开".into()),
             }
         }
         Ok(lines)

@@ -1,5 +1,13 @@
 # ProxyBridge for Windows
 
+## ProxyBridge NSH
+
+[Windows x64 安装包](https://github.com/SlopCommunistCooperative/ProxyBridge/releases/download/nsh-v0.5.0/ProxyBridge-NSH-v0.5.0-windows-x64.msi) · [独立解压包](https://github.com/SlopCommunistCooperative/ProxyBridge/releases/download/nsh-v0.5.0/ProxyBridge-NSH-v0.5.0-windows-x64.zip) · [说明与构建步骤](ProxyBridge-NSH/README.md)
+
+Run `.\compile.ps1 -NSH` in PowerShell 7 to build the complete x64 installer and standalone ZIP from this directory. The MSI registers its own service. The ZIP runs a private engine process for each session. Both include WinDivert and the core compiled from `src`.
+
+## Upstream Windows client
+
 Route any Windows application through SOCKS5 or HTTP proxies without changing the application. Built on the WinDivert driver.
 
 <div align="center">

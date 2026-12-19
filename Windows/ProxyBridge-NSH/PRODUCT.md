@@ -16,7 +16,7 @@ Windows x64 原生桌面应用。使用 NSH 0.10.1、TSX 和 Rust。没有 DOM �
 
 ## Operating Context
 
-Windows 上已运行 ProxyBridgeSvc 4.4.0。服务只允许一个客户端。关闭窗口后驻留托盘，退出客户端时释放会话。客户端启动后处于离线状态。
+Windows x64，安装版由专用服务提供引擎，解压版由随应用启动的子进程提供引擎。关闭窗口后驻留托盘，退出客户端时释放会话。客户端启动后处于离线状态。
 
 ## Capabilities and Constraints
 

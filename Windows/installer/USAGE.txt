@@ -1,0 +1,20 @@
+ProxyBridge NSH · Windows x64
+
+安装版
+运行 MSI 安装程序。完成后从开始菜单打开 ProxyBridge NSH。仅安装时需要管理员权限。
+在“设置 → 应用”中卸载即可移除程序和 ProxyBridgeNSHSvc 服务。
+
+解压版
+将 ZIP 完整解压到单独目录。右键点击“ProxyBridge NSH.exe”，选择“以管理员身份运行”。
+解压版按会话启动同目录下的 ProxyBridgeEngine.exe。退出后无需卸载应用服务。
+更新时解压到新目录，避免混用两个版本的文件。
+
+两个版本均包含核心库和 WinDivert，无需安装其他 ProxyBridge 版本。
+请勿同时启动多个代理引擎。添加并启用分流规则后，点击电源按钮才会开始代理。
+关闭窗口会隐藏到托盘。使用“更多操作 → 退出客户端”结束程序。
+配置由当前 Windows 账户加密，保存在 %LOCALAPPDATA%\ProxyBridge-NSH\profile.dat。
+卸载或删除程序文件时保留配置。
+
+项目与源码 https://github.com/SlopCommunistCooperative/ProxyBridge
+WinDivert 2.2.2-A https://github.com/basil00/WinDivert/tree/v2.2.2
+WinDivert 的许可文本见 WinDivert.LICENSE.txt。

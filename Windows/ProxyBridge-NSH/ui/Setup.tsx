@@ -29,6 +29,9 @@ function PowerSwitch(props: { client: Client; small: boolean }) {
       <View style={{ alignItems: "center", gap: 7 }}>
         <Text style={{ color: ink, fontSize: 18, fontWeight: 600 }}>{ready() ? "准备就绪" : c.loadError ? "无法读取配置" : "等待配置"}</Text>
         <Text style={{ fontSize: 13, color: muted }}>{ready() ? "点击电源按钮启动代理" : c.loadError ? "请查看运行日志" : "启用一条分流规则即可启动"}</Text>
+        <If when={c.portable}>
+          <Text style={{ fontSize: 12, color: muted }}>解压版需以管理员身份运行才能代理</Text>
+        </If>
       </View>
     </View>
   );

@@ -1,17 +1,23 @@
 # ProxyBridge NSH
 
-这是适用于 Windows x64 的独立图形客户端。它通过本机 ProxyBridgeSvc 管理分流规则，支持 SOCKS5、HTTP、直连和阻断。程序启动时只读取自己的配置。手动启动代理时才会连接服务并启动引擎。
+[Windows x64 安装包](https://github.com/SlopCommunistCooperative/ProxyBridge/releases/download/nsh-v0.5.0/ProxyBridge-NSH-v0.5.0-windows-x64.msi) · [独立解压包](https://github.com/SlopCommunistCooperative/ProxyBridge/releases/download/nsh-v0.5.0/ProxyBridge-NSH-v0.5.0-windows-x64.zip)
+
+本程序包含 NSH 桌面界面、从本仓库编译的 Windows 引擎和 WinDivert 驱动。选择一种方式即可，无需安装原版。请勿同时运行多个代理引擎。
+
+| 版本 | 使用方法 | 引擎运行方式 |
+| --- | --- | --- |
+| MSI 安装版 | 以管理员权限安装，从开始菜单启动，日常使用普通账户 | Windows 服务 `ProxyBridgeNSHSvc`。安装用户和管理员可使用。通过系统设置卸载时移除服务。 |
+| ZIP 解压版 | 完整解压到空目录，以管理员身份运行 `ProxyBridge NSH.exe` | 启动代理时创建同目录的 `ProxyBridgeEngine.exe`，停止或退出时回收。无需注册应用服务。 |
+
+首次打开只读取配置。启用代理时，内核驱动由随附的 WinDivert 加载。更换版本前请从托盘退出，避免把两个版本解压到同一目录。
 
 ## 使用
 
-1. 安装 [ProxyBridge 4.4.0 Windows 版](https://github.com/InterceptSuite/ProxyBridge/releases/tag/v4.4.0_Windows)。确保 Windows 服务 ProxyBridgeSvc 正在运行。
-2. 退出原版客户端。服务同时只接受一个客户端。
-3. 解压整个 [Windows x64 便携包](https://github.com/SlopCommunistCooperative/ProxyBridge/releases/tag/nsh-v0.4.0)。保留可执行文件旁的 DLL 和 `nsh` 目录。运行 `ProxyBridge NSH.exe`。
-4. 首屏点击 **添加代理服务器** 即可填写 SOCKS5 或 HTTP 代理。HTTP 仅支持 TCP。若只需直连或阻断，选择 **仅设直连或阻断**。
-5. 保存后点击 **配置分流规则**。也可以从 **规则** 页新增或启用已有规则。填写进程名，例如 `browser.exe`。多个值用分号分隔。主机和端口留空表示全部。规则按列表顺序匹配，第一条命中的规则生效。
-6. 在 **连接** 视图看到 **准备就绪** 后点击电源按钮。窗口将显示当前通过代理的连接。选择一条连接，底部会显示完整目标和运行中实际使用的规则及代理。日志页支持搜索，可在离开该页前撤销最近一次清空。
+1. 首屏点击 **添加代理服务器** 即可填写 SOCKS5 或 HTTP 代理。HTTP 仅支持 TCP。若只需直连或阻断，选择 **仅设直连或阻断**。
+2. 保存后点击 **配置分流规则**。也可以从 **规则** 页新增或启用已有规则。填写进程名，例如 `browser.exe`。多个值用分号分隔。主机和端口留空表示全部。规则按列表顺序匹配，第一条命中的规则生效。
+3. 在 **连接** 视图看到 **准备就绪** 后点击电源按钮。窗口将显示当前通过代理的连接。选择一条连接，底部会显示完整目标和运行中实际使用的规则及代理。日志页支持搜索，可在离开该页前撤销最近一次清空。
 
-**暂停代理** 让新连接直连。**停止代理** 结束本次会话并释放服务。运行期间保存的改动会在下次启动代理时应用。关闭窗口会隐藏到托盘，点击托盘图标或再次启动程序可恢复。从标题栏的 **更多操作（…）** 或托盘菜单选择 **退出客户端** 结束进程。
+**暂停代理** 让新连接直连。**停止代理** 结束本次引擎会话。运行期间保存的改动会在下次启动代理时应用。关闭窗口会隐藏到托盘，点击托盘图标或再次启动程序可恢复。从标题栏的 **更多操作（…）** 或托盘菜单选择 **退出客户端** 结束进程。
 
 ## 桌面操作与快捷键
 
@@ -36,9 +42,9 @@
 ## 配置和限制
 
 - 客户端将配置保存到 `%LOCALAPPDATA%\ProxyBridge-NSH\profile.dat`，使用当前 Windows 账户的 DPAPI 加密。原客户端的配置文件保持独立。当前版本不导入原版配置。
-- 仅支持 Windows 服务协议 v6。服务不可用、被占用、版本不匹配或权限不足时，界面会提示原因。程序不会自动提权或安装驱动。
+- 安装版与原版使用不同的服务、管道和权限配置。解压版不访问已安装的应用服务。程序文件损坏时请修复安装或重新完整解压。
 - 连接页显示最近一次快照，最多 400 条。上传和下载为快照中各连接的累计字节数。搜索只筛选可见行，合计仍覆盖整个快照。日志只保留最近 500 条，退出后清空。
-- 仅支持单个配置。暂不支持代理链、开机自启或便携版 DLL 模式。
+- 仅支持单个配置。暂不支持代理链或开机自启。
 
 ## 本地开发
 
@@ -54,10 +60,12 @@
 .\scripts\verify.ps1
 ```
 
-需要验证本机服务时，先退出所有 ProxyBridge 客户端，再执行下列命令。测试使用临时会话校验握手、规则下发、暂停、恢复和连接快照，不发送启动命令。`-Package` 另在 `dist` 目录生成 Windows 便携包。
+构建 MSI 和 ZIP，输出目录为 `dist\windows-x64`。构建脚本校验 WinDivert 和 WiX 下载包，编译核心与引擎，然后核对 MSI 与 ZIP 的载荷并通过解压版进程测试握手和配置。直接运行开发宿主仅用于 UI 调试。
 
 ```powershell
-.\scripts\verify.ps1 -WithService -Package
+..\compile.ps1 -NSH
 ```
 
-[0.2.0 人机工效审核](docs/ux-audit.md) · [0.4.0 桌面设计](DESIGN.md) · [决策与验证记录](docs/audit.tsv) · [上游服务协议](https://github.com/InterceptSuite/ProxyBridge/blob/v4.4.0_Windows/Windows/src/service/pb_proto.h) · [NSH Windows 文档](https://nsh.dev/zh-CN/docs/windows/)
+安装 MSI 后，可在退出客户端后运行 `.\scripts\verify.ps1 -WithService` 测试专用服务的握手、规则和快照。测试不启动流量转发。使用 `-Package` 可在验证后打包。
+
+[0.2.0 人机工效审核](docs/ux-audit.md) · [0.4.0 桌面设计](DESIGN.md) · [决策与验证记录](docs/audit.tsv) · [引擎协议](../src/service/pb_proto.h) · [NSH Windows 文档](https://nsh.dev/zh-CN/docs/windows/)

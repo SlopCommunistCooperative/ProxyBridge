@@ -45,7 +45,8 @@ interface LogLine {
 }
 
 export function createClient(native: NativeClient) {
-  const initial: { profile: Profile } | { error: string } = JSON.parse(native.load());
+  const initial: { profile: Profile; portable?: boolean } | { error: string } = JSON.parse(native.load());
+  const portable = "profile" in initial && initial.portable === true;
   const loadError = "error" in initial ? initial.error : "";
   const profile = signal<Profile>("profile" in initial ? initial.profile : { proxies: [], rules: [] });
   const active = signal<Profile | null>(null);
@@ -125,7 +126,7 @@ export function createClient(native: NativeClient) {
     poll(page() === "connections");
   }
 
-  return { profile, active, dirty, page, flows, logs, pending, busy, ready, phase, error, loadError, save, act, poll };
+  return { profile, portable, active, dirty, page, flows, logs, pending, busy, ready, phase, error, loadError, save, act, poll };
 }
 
 export type Client = ReturnType<typeof createClient>;

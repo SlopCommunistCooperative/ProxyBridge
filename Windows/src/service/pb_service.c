@@ -28,10 +28,15 @@
 // normal Windows tools). Everyone else gets "access denied" on the pipe. Network logons are
 // never allowed (PIPE_REJECT_REMOTE_CLIENTS). The group is looked up every time a pipe is
 // created, so membership/SID changes need no service restart (members must sign in again).
+#ifdef PB_NSH
+// The MSI grants access to the installing user's SID only.
+#define PB_SIDS_KEY L"SOFTWARE\\ProxyBridgeNSH\\AllowedSids"
+#else
 #define PB_USERS_GROUP L"ProxyBridge Users"
 // A group membership only reaches a user's token at the next sign-in, so the user who ran the
 // installer is also remembered by SID (one value name per SID) and gets access immediately.
 #define PB_SIDS_KEY L"SOFTWARE\\ProxyBridge\\AllowedSids"
+#endif
 
 static SERVICE_STATUS_HANDLE g_ssh = NULL;
 static SERVICE_STATUS        g_status;
@@ -54,6 +59,34 @@ static void SetState(DWORD state, DWORD exitCode)
     if (g_ssh) SetServiceStatus(g_ssh, &g_status);
 }
 
+// The portable host uses inherited, byte-oriented pipes instead of named pipes.
+static BOOL g_portable = FALSE;
+static HANDLE g_reply = INVALID_HANDLE_VALUE;
+
+static BOOL ReadRequest(BYTE *data, DWORD *len)
+{
+    if (!g_portable)
+        return ReadFile(g_ctl, data, PB_MSG_MAX, len, NULL);
+    DWORD size = 0, n = 0;
+    if (!ReadFile(g_ctl, &size, sizeof(size), &n, NULL) || n != sizeof(size)
+        || size < sizeof(UINT32) || size > PB_MSG_MAX) return FALSE;
+    *len = 0;
+    while (*len < size)
+    {
+        if (!ReadFile(g_ctl, data + *len, size - *len, &n, NULL) || !n) return FALSE;
+        *len += n;
+    }
+    return TRUE;
+}
+
+static BOOL WriteMessage(HANDLE pipe, const BYTE *data, DWORD len)
+{
+    DWORD n;
+    if (g_portable && (!WriteFile(pipe, &len, sizeof(len), &n, NULL) || n != sizeof(len)))
+        return FALSE;
+    return WriteFile(pipe, data, len, &n, NULL) && n == len;
+}
+
 // events (called from engine threads)
 static void SendEvent(const BYTE *buf, DWORD len)
 {
@@ -61,8 +94,7 @@ static void SendEvent(const BYTE *buf, DWORD len)
     EnterCriticalSection(&g_evt_lock);
     if (g_evt_live && g_evt != INVALID_HANDLE_VALUE)
     {
-        DWORD wr = 0;
-        if (!WriteFile(g_evt, buf, len, &wr, NULL)) InterlockedExchange(&g_evt_live, 0);
+        if (!WriteMessage(g_evt, buf, len)) InterlockedExchange(&g_evt_live, 0);
     }
     LeaveCriticalSection(&g_evt_lock);
 }
@@ -195,7 +227,19 @@ static BOOL Dispatch(const BYTE *req, DWORD reqLen, PbW *resp)
         }
         return resp->ok;
     }
-    case PBOP_START: ret = g_api.Start(); break;
+    case PBOP_START:
+        if (g_portable) {
+            TOKEN_ELEVATION elevation = {0};
+            DWORD size;
+            HANDLE token = NULL;
+            if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+                GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size);
+                CloseHandle(token);
+            }
+            if (!elevation.TokenIsElevated) { ret = ERROR_ELEVATION_REQUIRED; break; }
+        }
+        ret = g_api.Start();
+        break;
     case PBOP_STOP:  ret = g_api.Stop();  break;
     default: return FALSE;
     }
@@ -230,6 +274,7 @@ static void BuildPipeSddl(wchar_t *out, size_t cap)
             if (LooksLikeSid(nm)) { wcscat_s(out, cap, L"(A;;GRGW;;;"); wcscat_s(out, cap, nm); wcscat_s(out, cap, L")"); }
         RegCloseKey(k);
     }
+    #ifndef PB_NSH
     BYTE sid[SECURITY_MAX_SID_SIZE]; DWORD sidLen = sizeof(sid);
     wchar_t dom[256]; DWORD domLen = 256; SID_NAME_USE use;
     if (!LookupAccountNameW(NULL, PB_USERS_GROUP, sid, &sidLen, dom, &domLen, &use) || use != SidTypeAlias)
@@ -242,6 +287,7 @@ static void BuildPipeSddl(wchar_t *out, size_t cap)
         wcscat_s(out, cap, L")");
         LocalFree(str);
     }
+    #endif
 }
 
 static HANDLE MakePipe(const wchar_t *name, BOOL first, DWORD openMode)
@@ -282,11 +328,10 @@ static void ServeClient(void)
     for (;;)
     {
         DWORD n = 0;
-        if (!ReadFile(g_ctl, req, sizeof(req), &n, NULL) || g_stop) break;
+        if (!ReadRequest(req, &n) || g_stop) break;
         PbW w; PbW_Init(&w, rsp, sizeof(rsp));
         if (!Dispatch(req, n, &w) || !w.ok) break;       // malformed -> drop the client
-        DWORD wr = 0;
-        if (!WriteFile(g_ctl, rsp, w.len, &wr, NULL)) break;
+        if (!WriteMessage(g_portable ? g_reply : g_ctl, rsp, w.len)) break;
     }
 
     // client gone: stop capture and unload the engine (DllMain detach frees rules/configs)
@@ -360,6 +405,7 @@ static void WINAPI SvcMain(DWORD argc, LPWSTR *argv)
     SetState(SERVICE_STOPPED, 0);
 }
 
+#ifndef PB_NSH
 // "ProxyBridgeSvc.exe --setup-users" (run by the installer, elevated): create the local group
 // and add the user who is signed in at the console. Returns 0 on success.
 static int SetupUsers(void)
@@ -401,10 +447,29 @@ static int SetupUsers(void)
     return (st == NERR_Success || st == ERROR_MEMBER_IN_ALIAS) ? 0 : 3;
 }
 
+#endif
+
 int wmain(int argc, wchar_t **argv)
 {
+#ifdef PB_NSH
+    if (argc == 2 && wcscmp(argv[1], L"--portable") == 0)
+    {
+        SetDllDirectoryW(L"");
+        g_ctl = GetStdHandle(STD_INPUT_HANDLE);
+        g_reply = GetStdHandle(STD_OUTPUT_HANDLE);
+        g_evt = GetStdHandle(STD_ERROR_HANDLE);
+        if (GetFileType(g_ctl) != FILE_TYPE_PIPE || GetFileType(g_reply) != FILE_TYPE_PIPE
+            || GetFileType(g_evt) != FILE_TYPE_PIPE) return 2;
+        g_portable = TRUE;
+        InitializeCriticalSection(&g_evt_lock);
+        ServeClient();
+        DeleteCriticalSection(&g_evt_lock);
+        return 0;
+    }
+#else
     if (argc >= 2 && wcscmp(argv[1], L"--setup-users") == 0)
         return SetupUsers();
+#endif
     // The engine DLL is loaded from our own directory by absolute path (PB_LoadDirect), and the
     // service must never search the CWD / PATH for it.
     SetDllDirectoryW(L"");

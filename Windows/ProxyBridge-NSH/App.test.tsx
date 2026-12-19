@@ -5,6 +5,7 @@ const size = { width: 1120, height: 710 };
 test("launches offline with the native module and changes pages without starting the service", async () => {
   const app = await open("./App.tsx", size);
   expect(app.texts()).toContain("未启动");
+  expect(app.shows("解压版需以管理员身份运行才能代理")).toBe(false);
   await app.press("label:代理服务器");
   expect(app.texts()).toContain("新增代理");
   await app.press("label:分流规则");
@@ -127,6 +128,7 @@ test("shows both pause and pending notices and recovers cleared log lines", asyn
 
 test("keeps onboarding and direct routing usable at the minimum window size", async () => {
   const app = await open("./tests/SetupApp.tsx", small);
+  expect(app.layout("解压版需以管理员身份运行才能代理")?.clipped).toBe(false);
   expect(app.layout("添加代理服务器")?.clipped).toBe(false);
   expect(app.layout("仅设直连或阻断")?.clipped).toBe(false);
   await app.press("仅设直连或阻断");

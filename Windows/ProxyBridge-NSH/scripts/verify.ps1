@@ -43,8 +43,7 @@ try {
         Remove-Item -LiteralPath $test
     }
     if ($Package) {
-        & "$PSScriptRoot\nsh.ps1" package --target windows --out dist
-        if ($LASTEXITCODE) { throw 'Windows packaging failed' }
+        & "$PSScriptRoot\..\..\compile.ps1" -NSH
     }
 } finally {
     Pop-Location

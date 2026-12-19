@@ -171,15 +171,19 @@ fn decode_both_event_types() {
 #[test]
 #[ignore = "Opens the local service exclusively. No rules or START are sent."]
 fn service_handshake() {
-    drop(Session::connect().unwrap());
-    let mut session = Session::connect().unwrap();
+    drop(Session::service().unwrap());
+    let mut session = Session::service().unwrap();
     assert!(session.flows().unwrap().is_empty());
 }
 
 #[test]
 #[ignore = "Exclusive session with temporary rules. Does not start the traffic engine."]
 fn service_accepts_profile_without_starting() {
-    let mut session = Session::connect().unwrap();
+    let mut session = Session::service().unwrap();
+    check_configuration(&mut session);
+}
+
+fn check_configuration(session: &mut Session) {
     let mut profile = setup();
     profile.proxies[0].username.clear();
     profile.proxies[0].password.clear();
@@ -198,4 +202,30 @@ fn service_accepts_profile_without_starting() {
     session.set_enabled(false).unwrap();
     session.set_enabled(true).unwrap();
     assert!(session.flows().unwrap().is_empty());
+}
+
+#[test]
+fn refuses_to_borrow_an_unrelated_service() {
+    let path = std::env::temp_dir().join(format!("nsh-engine-test-{}", std::process::id()));
+    std::fs::create_dir(&path).unwrap();
+    assert!(Session::connect_at(&path).is_err());
+    for file in ["ProxyBridgeNSHSvc.exe", "ProxyBridgeEngine.exe"] {
+        std::fs::write(path.join(file), []).unwrap();
+        assert!(Session::connect_at(&path).is_err());
+    }
+    for file in ["ProxyBridgeNSHSvc.exe", "ProxyBridgeEngine.exe"] {
+        std::fs::remove_file(path.join(file)).unwrap();
+    }
+    std::fs::remove_dir(path).unwrap();
+}
+
+#[test]
+#[ignore = "Build the Windows portable directory first. Does not start capture."]
+fn packaged_engine() {
+    let folder = std::path::PathBuf::from(std::env::var_os("PB_PORTABLE_TEST").unwrap());
+    assert!(folder.join("ProxyBridgeEngine.exe").is_file());
+    for _ in 0..2 {
+        let mut session = Session::connect_at(&folder).unwrap();
+        check_configuration(&mut session);
+    }
 }

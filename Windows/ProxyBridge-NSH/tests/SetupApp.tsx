@@ -4,7 +4,7 @@ import { Shell } from "../ui/Shell";
 
 function SetupApp() {
   const client = createClient({
-    load: () => JSON.stringify({ profile: { proxies: [], rules: [] } }),
+    load: () => JSON.stringify({ portable: true, profile: { proxies: [], rules: [] } }),
     save: () => "",
     start: () => "测试不启动服务",
     command: () => "没有活动会话",

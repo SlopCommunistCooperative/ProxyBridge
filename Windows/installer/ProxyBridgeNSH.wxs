@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ProxyBridge NSH" Language="2052" Codepage="936"
+           Manufacturer="SlopCommunistCooperative" Version="$(var.Version)"
+           UpgradeCode="D8B7F176-E37B-4B46-B2D6-5E433A7561C9">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" SummaryCodepage="936" />
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="已安装更新的 ProxyBridge NSH 版本。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Condition Message="需要 64 位 Windows 系统。">Installed OR VersionNT64</Condition>
+    <Icon Id="AppIcon.exe" SourceFile="$(var.Files)\nsh\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/SlopCommunistCooperative/ProxyBridge" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.License)" />
+    <UIRef Id="WixUI_Minimal" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="AppFolder" Name="ProxyBridge NSH">
+          <Component Id="Desktop" Guid="*" Win64="yes">
+            <File Id="MainExe" Source="$(var.Files)\ProxyBridge NSH.exe" KeyPath="yes">
+              <Shortcut Id="StartMenu" Name="ProxyBridge NSH" Directory="ProgramMenuFolder"
+                        Advertise="yes" Icon="AppIcon.exe" WorkingDirectory="AppFolder" />
+            </File>
+          </Component>
+          <Component Id="Engine" Guid="*" Win64="yes">
+            <File Id="ServiceExe" Source="$(var.Engine)" Name="ProxyBridgeNSHSvc.exe" KeyPath="yes" />
+            <ServiceInstall Id="InstallEngine" Name="ProxyBridgeNSHSvc" DisplayName="ProxyBridge NSH Engine"
+                            Description="为 ProxyBridge NSH 提供本机代理功能，仅在用户启动代理后处理连接。"
+                            Type="ownProcess" Start="auto" ErrorControl="normal" Vital="yes" />
+            <ServiceControl Id="ControlEngine" Name="ProxyBridgeNSHSvc" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+            <RegistryKey Root="HKLM" Key="SOFTWARE\ProxyBridgeNSH\AllowedSids" ForceDeleteOnUninstall="yes">
+              <RegistryValue Name="[UserSID]" Type="integer" Value="1" />
+            </RegistryKey>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="ProductFiles" Title="ProxyBridge NSH" Level="1">
+      <ComponentRef Id="Desktop" />
+      <ComponentRef Id="Engine" />
+      <ComponentGroupRef Id="RuntimeFiles" />
+    </Feature>
+  </Product>
+</Wix>
