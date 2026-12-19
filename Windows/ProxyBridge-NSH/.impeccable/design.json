@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T23:53:47.000Z",
+  "title": "Design System: ProxyBridge NSH",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "canonical": "#5155CA",
+        "displayName": "蓝紫色",
+        "role": "primary"
+      },
+      "primary-hover": {
+        "canonical": "#464AB9",
+        "displayName": "悬停蓝",
+        "role": "primary"
+      },
+      "primary-active": {
+        "canonical": "#373BA4",
+        "displayName": "按下蓝",
+        "role": "primary"
+      },
+      "tint": {
+        "canonical": "#EEEDFF",
+        "displayName": "筛选选中底色",
+        "role": "primary"
+      },
+      "selection": {
+        "canonical": "#E8EBFF",
+        "displayName": "选中行底色",
+        "role": "primary"
+      },
+      "ink": {
+        "canonical": "#202333",
+        "displayName": "墨蓝",
+        "role": "neutral"
+      },
+      "muted": {
+        "canonical": "#5A6074",
+        "displayName": "灰蓝",
+        "role": "neutral"
+      },
+      "paper": {
+        "canonical": "#F7F8FB",
+        "displayName": "工作区蓝灰",
+        "role": "neutral"
+      },
+      "surface": {
+        "canonical": "#FFFFFF",
+        "displayName": "白色表面",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "line": {
+        "canonical": "#E6E8EF",
+        "displayName": "分隔线灰",
+        "role": "neutral"
+      },
+      "field": {
+        "canonical": "#858BA0",
+        "displayName": "控件描边",
+        "role": "neutral"
+      },
+      "button-line": {
+        "canonical": "#B7BDCE",
+        "displayName": "按钮边线",
+        "role": "neutral"
+      },
+      "switch-off": {
+        "canonical": "#737E99",
+        "displayName": "关闭开关",
+        "role": "neutral"
+      },
+      "shadow": {
+        "canonical": "#1C223F24",
+        "displayName": "分段控件阴影",
+        "role": "neutral"
+      },
+      "header": {
+        "canonical": "#F8F9FC",
+        "displayName": "表头浅灰",
+        "role": "neutral"
+      },
+      "danger": {
+        "canonical": "#AE2A32",
+        "displayName": "错误红",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.037 23)",
+          "oklch(26% 0.072 23)",
+          "oklch(38% 0.120 23)",
+          "oklch(49% 0.160 23)",
+          "oklch(61% 0.152 23)",
+          "oklch(72% 0.110 23)",
+          "oklch(84% 0.059 23)",
+          "oklch(95% 0.019 23)"
+        ]
+      },
+      "running": {
+        "canonical": "#087155",
+        "displayName": "运行绿",
+        "role": "secondary"
+      },
+      "paused": {
+        "canonical": "#895007",
+        "displayName": "暂停棕",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.028 64)",
+          "oklch(26% 0.054 64)",
+          "oklch(38% 0.090 64)",
+          "oklch(49% 0.120 64)",
+          "oklch(61% 0.114 64)",
+          "oklch(72% 0.083 64)",
+          "oklch(84% 0.044 64)",
+          "oklch(95% 0.014 64)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "空表标题",
+        "purpose": "引导下一步操作"
+      },
+      "nav": {
+        "displayName": "选中页签",
+        "purpose": "选中页签"
+      },
+      "body": {
+        "displayName": "表格与表单内容",
+        "purpose": "表格与表单内容"
+      },
+      "action": {
+        "displayName": "主要操作",
+        "purpose": "主要操作"
+      },
+      "label": {
+        "displayName": "字段标签",
+        "purpose": "字段标签"
+      },
+      "secondary": {
+        "displayName": "辅助说明与状态",
+        "purpose": "辅助说明与状态"
+      },
+      "time": {
+        "displayName": "日志时间",
+        "purpose": "日志时间"
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "主按钮",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "提交配置",
+      "html": "<button type=\"button\" class=\"ds-primary\">保存</button>",
+      "css": ".ds-primary{cursor:default;color:#fff;background:#5155CA;font:600 13px system-ui;height:34px;min-width:30px;border-radius:7px;border:0;padding:0 13px}.ds-primary:hover{background:#464AB9}.ds-primary:active{background:#373BA4}.ds-primary:focus-visible{outline:2px solid #5155CA;outline-offset:2px}.ds-primary:disabled{opacity:.48;cursor:default}"
+    },
+    {
+      "name": "次按钮",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "退出编辑",
+      "html": "<button type=\"button\" class=\"ds-secondary\">取消</button>",
+      "css": ".ds-secondary{cursor:default;color:#202333;background:transparent;font:500 13px system-ui;height:34px;min-width:30px;border-radius:7px;border:1px solid #B7BDCE;padding:0 13px}.ds-secondary:hover{background:#E6EDFA}.ds-secondary:active{background:#E8EBFF}.ds-secondary:focus-visible{outline:2px solid #5155CA;outline-offset:2px}.ds-secondary:disabled{opacity:.48;cursor:default}"
+    },
+    {
+      "name": "行内按钮",
+      "kind": "button",
+      "refersTo": "button-compact",
+      "description": "修改当前行",
+      "html": "<button type=\"button\" class=\"ds-compact\">编辑</button>",
+      "css": ".ds-compact{cursor:default;color:#202333;background:transparent;font:500 13px system-ui;height:30px;min-width:30px;border-radius:7px;border:0;padding:0 7px}.ds-compact:hover{background:#E6EDFA}.ds-compact:active{background:#E8EBFF}.ds-compact:focus-visible{outline:2px solid #5155CA;outline-offset:2px}.ds-compact:disabled{opacity:.48;cursor:default}"
+    },
+    {
+      "name": "危险操作",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "删除前弹出确认",
+      "html": "<button type=\"button\" class=\"ds-danger\">删除</button>",
+      "css": ".ds-danger{cursor:default;color:#AE2A32;background:transparent;font:500 13px system-ui;height:34px;min-width:30px;border-radius:7px;border:1px solid #B7BDCE;padding:0 13px}.ds-danger:hover{background:#FFF0EE}.ds-danger:active{background:#E8EBFF}.ds-danger:focus-visible{outline:2px solid #5155CA;outline-offset:2px}.ds-danger:disabled{opacity:.48;cursor:default}"
+    },
+    {
+      "name": "字段",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "标签与输入框保持可见",
+      "html": "<label class=\"ds-field\">服务器地址<input placeholder=\"IPv4 地址或域名\"></label>",
+      "css": ".ds-field{display:grid;grid-template-columns:78px 1fr;gap:8px;font:500 13px system-ui;color:#202333}.ds-field input{height:34px;background:#fff;border:1px solid #858BA0;border-radius:7px;padding:0 11px;color:#202333;caret-color:#5155CA;font:13px system-ui}.ds-field input::placeholder{color:#5A6074}.ds-field input:hover{cursor:text}.ds-field input:focus,.ds-field input:focus-visible{border-color:#5155CA;outline:1px solid #5155CA}.ds-field input[aria-invalid=true]{border-color:#AE2A32;outline-color:#AE2A32}"
+    },
+    {
+      "name": "顶部导航",
+      "kind": "nav",
+      "refersTo": "nav-selected",
+      "description": "窄窗口保留四个文字标签",
+      "html": "<nav class=\"ds-nav\"><button aria-current=\"page\">连接</button><button>代理</button><button>规则</button><button>日志</button></nav>",
+      "css": ".ds-nav{display:inline-flex;gap:2px;background:#E6E8EF;padding:3px;border-radius:10px}.ds-nav button{font:500 13px system-ui;color:#5A6074;background:transparent;width:85px;height:30px;border:0;border-radius:7px}.ds-nav button:hover{background:#F7F8FB}.ds-nav [aria-current]{font-weight:600;background:#fff;color:#202333;box-shadow:0 1px 3px rgba(28,34,63,.14)}.ds-nav button:focus-visible{outline:2px solid #5155CA;outline-offset:2px}"
+    },
+    {
+      "name": "连接表",
+      "kind": "custom",
+      "refersTo": "connection-selected",
+      "description": "选中行与下方路径详情",
+      "html": "<div class=\"ds-flow\"><button aria-pressed=\"true\"><strong>browser.exe</strong><span>example.com:443</span><span>Web</span></button><div><strong>连接路径</strong> browser.exe → Web → Alpha → example.com:443</div></div>",
+      "css": ".ds-flow{border:1px solid #E6E8EF;border-radius:0;overflow:hidden;color:#202333;font:13px system-ui}.ds-flow button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 13px;overflow:auto;font:inherit;color:inherit;height:37px;border:none;cursor:default;background:#E8EBFF}.ds-flow button:hover{background:#DCE9FF}.ds-flow button:focus-visible{outline:2px solid #5155CA;outline-offset:-2px}.ds-flow div{background:#F8F9FC;border-top:1px solid #E6E8EF;padding:13px 16px}.ds-flow div strong,.ds-flow span:last-child{color:#5155CA}"
+    }
+  ],
+  "narrative": {
+    "northStar": "浅色网络检查器",
+    "overview": "在同一窗口确认配置、启动代理和查看连接。标题栏容纳四个视图与会话控制。用户选择连接后可在底部查看真实分流路径。",
+    "keyCharacteristics": [
+      "文字导航保留明确的当前位置。",
+      "进程、PID、协议、目标、规则、代理、上传和下载分列，单行呈现。",
+      "当前会话、待生效修改和错误各有明确文字。"
+    ],
+    "rules": [
+      {
+        "name": "The Status Rule",
+        "section": "colors",
+        "body": "状态点旁始终配文字，暂停和待生效提示可同时显示。"
+      },
+      {
+        "name": "The Alignment Rule",
+        "section": "typography",
+        "body": "上传和下载列使用等宽数字，数值靠右，列标题与数值右边缘对齐。"
+      },
+      {
+        "name": "The Selection Rule",
+        "section": "elevation",
+        "body": "选中行用淡紫色底，键盘焦点用描边，两种反馈可以同时出现。"
+      }
+    ],
+    "dos": [
+      "Do 在窄窗保留四个文字标签页和会话操作。",
+      "Do 让表单正文滚动，保存和取消固定在底部。",
+      "Do 在详情区允许选择和复制完整路径。"
+    ],
+    "donts": [
+      "Don't 让新配置覆盖当前会话的规则名称。",
+      "Don't 把未识别的规则和代理标为默认值。",
+      "Don't 把当前快照的传输量标为整个会话的流量。"
+    ]
+  }
+}

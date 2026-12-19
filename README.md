@@ -1,3 +1,15 @@
+# ProxyBridge NSH for Windows
+
+[下载 Windows x64 便携版](https://github.com/SlopCommunistCooperative/ProxyBridge/releases/tag/nsh-v0.4.0) · [使用与构建说明](Windows/ProxyBridge-NSH/README.md) · [NSH 客户端源码](Windows/ProxyBridge-NSH)
+
+This fork adds a Windows desktop client built with NSH, TSX and Rust. It works with the [ProxyBridge 4.4.0 Windows service](https://github.com/InterceptSuite/ProxyBridge/releases/tag/v4.4.0_Windows). The original clients and service are available below.
+
+先安装上游 Windows 版并退出原客户端，保留 `ProxyBridgeSvc` 运行。解压便携包后启动 `ProxyBridge NSH.exe`。添加并启用分流规则，再点击电源按钮启动代理。
+
+![ProxyBridge NSH 连接表和路径详情，使用模拟数据](Windows/ProxyBridge-NSH/docs/connections.png)
+
+---
+
 # ProxyBridge
 
 <p align="center">
